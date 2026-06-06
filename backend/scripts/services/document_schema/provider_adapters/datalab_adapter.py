@@ -379,10 +379,8 @@ def _layout_role(block_type: str, sub_type: str) -> str:
 def _semantic_role(block_type: str, sub_type: str) -> str:
     if block_type != "text":
         return "unknown"
-    if sub_type in {"header", "footer", "page_number"}:
+    if sub_type in {"header", "footer", "page_number", "footnote"}:
         return "metadata"
-    if sub_type == "footnote":
-        return "footnote"
     if sub_type in {"title", "heading", "body", "list_item", "figure_caption", "table_caption"}:
         return "body"
     return "unknown"
@@ -405,7 +403,7 @@ def _structure_role(block_type: str, sub_type: str) -> str:
 def _policy(block_type: str, sub_type: str) -> dict:
     if block_type != "text":
         return {"translate": False, "translate_reason": f"provider_non_text:{block_type}"}
-    if sub_type in {"header", "footer", "page_number"}:
+    if sub_type in {"header", "footer", "page_number", "footnote"}:
         return {"translate": False, "translate_reason": f"provider_metadata:{sub_type}"}
     return {"translate": True, "translate_reason": f"provider_text:{sub_type}"}
 

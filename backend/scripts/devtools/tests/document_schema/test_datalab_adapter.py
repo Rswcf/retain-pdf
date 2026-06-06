@@ -97,3 +97,41 @@ def test_datalab_adapter_uses_pages_container_and_page_dimensions() -> None:
     assert page["height"] == 300
     assert page["blocks"][0]["sub_type"] == "title"
     assert page["blocks"][0]["policy"]["translate"] is True
+
+
+def test_datalab_adapter_keeps_footnotes_schema_valid_and_non_translatable() -> None:
+    payload = {
+        "_meta": {"provider": "datalab"},
+        "json": {
+            "pages": [
+                {
+                    "width": 612,
+                    "height": 792,
+                    "blocks": [
+                        {
+                            "block_type": "Footnote",
+                            "text": "1 Individual cases illustrate the scale.",
+                            "bbox": [72, 690, 540, 720],
+                        }
+                    ],
+                }
+            ]
+        },
+    }
+
+    document = adapt_payload_to_document_v1(
+        payload=payload,
+        provider=PROVIDER_DATALAB,
+        document_id="datalab-footnote",
+        source_json_path=Path("/tmp/datalab-footnote.json"),
+    )
+
+    footnote = document["pages"][0]["blocks"][0]
+    assert footnote["sub_type"] == "footnote"
+    assert footnote["layout_role"] == "footnote"
+    assert footnote["semantic_role"] == "metadata"
+    assert footnote["structure_role"] == "footnote"
+    assert footnote["policy"] == {
+        "translate": False,
+        "translate_reason": "provider_metadata:footnote",
+    }
