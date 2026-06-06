@@ -6,6 +6,7 @@ from typing import Callable
 
 from services.document_schema.contract_v1 import enrich_document_contract_v1
 from services.document_schema.defaults import apply_document_defaults_with_report
+from services.document_schema.providers import PROVIDER_DATALAB
 from services.document_schema.providers import PROVIDER_GENERIC_FLAT_OCR
 from services.document_schema.providers import PROVIDER_MINERU
 from services.document_schema.providers import PROVIDER_MINERU_CONTENT_LIST_V2
@@ -71,7 +72,21 @@ def _build_paddle_document(payload: dict, document_id: str, source_json_path: Pa
     )
 
 
+def _build_datalab_document(payload: dict, document_id: str, source_json_path: Path, provider_version: str) -> dict:
+    from services.document_schema.provider_adapters.datalab_adapter import (
+        build_datalab_document,
+    )
+
+    return build_datalab_document(
+        payload=payload,
+        document_id=document_id,
+        source_json_path=source_json_path,
+        provider_version=provider_version,
+    )
+
+
 _ADAPTER_BUILDERS: dict[str, AdapterBuilder] = {
+    PROVIDER_DATALAB: _build_datalab_document,
     PROVIDER_GENERIC_FLAT_OCR: _build_generic_flat_ocr_document,
     PROVIDER_MINERU: _build_mineru_document,
     PROVIDER_MINERU_CONTENT_LIST_V2: _build_mineru_content_list_v2_document,
@@ -240,6 +255,21 @@ def _looks_like_paddle_layout(payload: dict) -> bool:
     )
 
     return looks_like_paddle_layout(payload)
+
+
+def _looks_like_datalab_payload(payload: dict) -> bool:
+    from services.document_schema.provider_adapters.datalab_adapter import (
+        looks_like_datalab_payload,
+    )
+
+    return looks_like_datalab_payload(payload)
+
+
+register_ocr_adapter(
+    provider=PROVIDER_DATALAB,
+    detector=_looks_like_datalab_payload,
+    builder=_build_datalab_document,
+)
 
 
 register_ocr_adapter(

@@ -1,4 +1,5 @@
 mod catalog;
+pub mod datalab;
 pub mod mineru;
 pub mod paddle;
 pub mod types;
@@ -20,6 +21,7 @@ pub fn parse_provider_kind(value: &str) -> OcrProviderKind {
     match value.trim().to_ascii_lowercase().as_str() {
         "mineru" => OcrProviderKind::Mineru,
         "paddle" => OcrProviderKind::Paddle,
+        "datalab" => OcrProviderKind::Datalab,
         _ => OcrProviderKind::Unknown,
     }
 }

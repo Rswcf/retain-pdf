@@ -35,18 +35,21 @@ impl OcrWorkspace {
         let ocr_dir = job_paths.ocr_dir.clone();
         let provider_result_json_path = match provider_kind {
             OcrProviderKind::Paddle => ocr_dir.join("paddle_result.json"),
+            OcrProviderKind::Datalab => ocr_dir.join("datalab_result.json"),
             _ => ocr_dir.join(MINERU_RESULT_FILE_NAME),
         };
         let provider_zip_path = match provider_kind {
             OcrProviderKind::Paddle => ocr_dir.join("paddle_bundle.zip"),
+            OcrProviderKind::Datalab => ocr_dir.join("datalab_bundle.zip"),
             _ => ocr_dir.join(MINERU_BUNDLE_FILE_NAME),
         };
         let provider_raw_dir = match provider_kind {
             OcrProviderKind::Paddle => ocr_dir.join("paddle_raw"),
+            OcrProviderKind::Datalab => ocr_dir.join("datalab_raw"),
             _ => ocr_dir.join(MINERU_UNPACK_DIR_NAME),
         };
         let layout_json_path = match provider_kind {
-            OcrProviderKind::Paddle => provider_result_json_path.clone(),
+            OcrProviderKind::Paddle | OcrProviderKind::Datalab => provider_result_json_path.clone(),
             _ => provider_raw_dir.join(MINERU_LAYOUT_JSON_FILE_NAME),
         };
 

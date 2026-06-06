@@ -34,6 +34,12 @@ pub(crate) fn default_model_version() -> String {
 pub(crate) fn default_paddle_model() -> String {
     "PaddleOCR-VL-1.5".to_string()
 }
+pub(crate) fn default_datalab_mode() -> String {
+    "balanced".to_string()
+}
+pub(crate) fn default_datalab_output_format() -> String {
+    "json,markdown".to_string()
+}
 pub(crate) fn default_language() -> String {
     "ch".to_string()
 }

@@ -18,6 +18,14 @@ pub struct OcrInput {
     #[serde(default = "default_paddle_model")]
     pub paddle_model: String,
     #[serde(default)]
+    pub datalab_token: String,
+    #[serde(default)]
+    pub datalab_api_url: String,
+    #[serde(default = "default_datalab_mode")]
+    pub datalab_mode: String,
+    #[serde(default = "default_datalab_output_format")]
+    pub datalab_output_format: String,
+    #[serde(default)]
     pub is_ocr: bool,
     #[serde(default)]
     pub disable_formula: bool,
@@ -50,6 +58,10 @@ impl Default for OcrInput {
             paddle_token: String::new(),
             paddle_api_url: String::new(),
             paddle_model: default_paddle_model(),
+            datalab_token: String::new(),
+            datalab_api_url: String::new(),
+            datalab_mode: default_datalab_mode(),
+            datalab_output_format: default_datalab_output_format(),
             is_ocr: false,
             disable_formula: false,
             disable_table: false,

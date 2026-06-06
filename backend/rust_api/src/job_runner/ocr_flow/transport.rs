@@ -61,6 +61,9 @@ pub(super) async fn recover_remote_source_pdf(
         OcrProviderKind::Paddle => {
             download_source_pdf(&job.request_payload.source.source_url, source_dir).await
         }
+        OcrProviderKind::Datalab => {
+            download_source_pdf(&job.request_payload.source.source_url, source_dir).await
+        }
         OcrProviderKind::Unknown => Err(anyhow!("unsupported OCR provider")),
     }
 }

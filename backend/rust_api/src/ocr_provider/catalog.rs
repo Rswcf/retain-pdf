@@ -1,6 +1,8 @@
 use crate::models::{JobArtifacts, OcrInput};
 
-use super::{mineru, paddle, OcrProviderCapabilities, OcrProviderDiagnostics, OcrProviderKind};
+use super::{
+    datalab, mineru, paddle, OcrProviderCapabilities, OcrProviderDiagnostics, OcrProviderKind,
+};
 
 #[derive(Debug, Clone)]
 pub struct OcrProviderDefinition {
@@ -30,6 +32,14 @@ pub fn provider_definition(kind: &OcrProviderKind) -> Option<OcrProviderDefiniti
             token_env_name: "RETAIN_PADDLE_API_TOKEN",
             capabilities: paddle::capabilities(),
         }),
+        OcrProviderKind::Datalab => Some(OcrProviderDefinition {
+            kind: OcrProviderKind::Datalab,
+            key: "datalab",
+            display_name: "Datalab",
+            token_field_name: "datalab_token",
+            token_env_name: "RETAIN_DATALAB_API_TOKEN",
+            capabilities: datalab::capabilities(),
+        }),
         OcrProviderKind::Unknown => None,
     }
 }
@@ -54,6 +64,7 @@ pub fn provider_token<'a>(kind: &OcrProviderKind, input: &'a OcrInput) -> &'a st
     match kind {
         OcrProviderKind::Mineru => input.mineru_token.trim(),
         OcrProviderKind::Paddle => input.paddle_token.trim(),
+        OcrProviderKind::Datalab => input.datalab_token.trim(),
         OcrProviderKind::Unknown => "",
     }
 }
@@ -62,6 +73,7 @@ pub fn provider_model_version<'a>(kind: &OcrProviderKind, input: &'a OcrInput) -
     match kind {
         OcrProviderKind::Mineru => input.model_version.trim(),
         OcrProviderKind::Paddle => input.paddle_model.trim(),
+        OcrProviderKind::Datalab => input.datalab_mode.trim(),
         OcrProviderKind::Unknown => "",
     }
 }
@@ -70,6 +82,7 @@ pub fn supported_provider_keys() -> Vec<&'static str> {
     [
         OcrProviderKind::Mineru,
         OcrProviderKind::Paddle,
+        OcrProviderKind::Datalab,
         OcrProviderKind::Unknown,
     ]
     .iter()
@@ -126,6 +139,12 @@ mod tests {
                 .map(|item| item.key),
             Some("paddle")
         );
+        assert_eq!(
+            provider_definition(&OcrProviderKind::Datalab)
+                .as_ref()
+                .map(|item| item.key),
+            Some("datalab")
+        );
         assert!(provider_definition(&OcrProviderKind::Unknown).is_none());
     }
 
@@ -139,7 +158,10 @@ mod tests {
 
     #[test]
     fn supported_provider_keys_lists_all_supported_backends() {
-        assert_eq!(supported_provider_keys(), vec!["mineru", "paddle"]);
+        assert_eq!(
+            supported_provider_keys(),
+            vec!["mineru", "paddle", "datalab"]
+        );
     }
 
     #[test]

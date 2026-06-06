@@ -1,13 +1,14 @@
 use anyhow::{anyhow, Result};
 
 use crate::models::JobRuntimeState;
+use crate::ocr_provider::datalab::DatalabClient;
 use crate::ocr_provider::mineru::MineruClient;
 use crate::ocr_provider::paddle::PaddleClient;
 use crate::ocr_provider::OcrProviderKind;
 
 use super::transport::{prepare_local_upload_source, recover_remote_source_pdf};
 use super::workspace::OcrWorkspace;
-use super::{mineru, paddle};
+use super::{datalab, mineru, paddle};
 use crate::job_runner::cancel_registry::is_cancel_requested_with_registry;
 use crate::job_runner::ProcessRuntimeDeps;
 
@@ -90,6 +91,22 @@ async fn execute_local_provider_transport(
             )
             .await
         }
+        OcrProviderKind::Datalab => {
+            let client = DatalabClient::with_runtime(
+                job.request_payload.ocr.datalab_api_url.clone(),
+                job.request_payload.ocr.datalab_token.clone(),
+                deps.datalab_runtime().clone(),
+            );
+            datalab::run_local_ocr_transport_datalab(
+                deps,
+                job,
+                &client,
+                upload_path,
+                &workspace.provider_result_json_path,
+                parent_job_id,
+            )
+            .await
+        }
         OcrProviderKind::Unknown => Err(anyhow!("unsupported OCR provider")),
     }
 }
@@ -129,6 +146,21 @@ async fn execute_remote_provider_transport(
                 &client,
                 &workspace.provider_result_json_path,
                 &workspace.job_paths.root,
+                parent_job_id,
+            )
+            .await
+        }
+        OcrProviderKind::Datalab => {
+            let client = DatalabClient::with_runtime(
+                job.request_payload.ocr.datalab_api_url.clone(),
+                job.request_payload.ocr.datalab_token.clone(),
+                deps.datalab_runtime().clone(),
+            );
+            datalab::run_remote_ocr_transport_datalab(
+                deps,
+                job,
+                &client,
+                &workspace.provider_result_json_path,
                 parent_job_id,
             )
             .await

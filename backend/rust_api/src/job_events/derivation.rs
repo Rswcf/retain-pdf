@@ -303,6 +303,7 @@ pub(super) fn event_provider(job: &JobSnapshot) -> Option<String> {
                 .map(|diagnostics| match diagnostics.provider {
                     OcrProviderKind::Mineru => Some("mineru".to_string()),
                     OcrProviderKind::Paddle => Some("paddle".to_string()),
+                    OcrProviderKind::Datalab => Some("datalab".to_string()),
                     OcrProviderKind::Unknown => None,
                 })
                 .flatten()

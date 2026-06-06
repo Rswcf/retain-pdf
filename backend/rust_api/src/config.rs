@@ -15,8 +15,8 @@ use auth::AuthRuntimeConfig;
 pub use job_runner::JobRunnerConfig;
 use paths::{create_runtime_dirs, RuntimePathsConfig};
 pub use provider::{
-    DeepSeekRuntimeConfig, MineruRuntimeConfig, PaddleRuntimeConfig, ProviderLimitsConfig,
-    ProviderRuntimeConfig,
+    DatalabRuntimeConfig, DeepSeekRuntimeConfig, MineruRuntimeConfig, PaddleRuntimeConfig,
+    ProviderLimitsConfig, ProviderRuntimeConfig,
 };
 use server::ServerRuntimeConfig;
 use upload::UploadRuntimeConfig;

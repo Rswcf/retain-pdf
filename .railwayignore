@@ -1,0 +1,15 @@
+.git
+.github
+.pytest_cache
+desktop
+doc
+experiments
+frontend
+resources
+**/__pycache__
+**/*.pyc
+backend/rust_api/target
+backend/rust_api/uploads
+backend/rust_api/downloads
+backend/rust_api/output
+backend/rust_api/jobs.db

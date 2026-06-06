@@ -143,6 +143,15 @@ pub fn validate_mineru_upload_limits(
                 true,
             )?;
         }
+        OcrProviderKind::Datalab => {
+            validate_upload_limit(
+                upload,
+                "Datalab",
+                limits.datalab_max_bytes,
+                limits.datalab_max_pages,
+                true,
+            )?;
+        }
         OcrProviderKind::Unknown => {}
     }
     Ok(())
@@ -248,6 +257,12 @@ mod tests {
         input
     }
 
+    fn datalab_input() -> CreateJobInput {
+        let mut input = CreateJobInput::default();
+        input.ocr.provider = "datalab".to_string();
+        input
+    }
+
     fn upload_with_pages(page_count: u32) -> UploadRecord {
         UploadRecord {
             upload_id: "upload-test".to_string(),
@@ -279,6 +294,17 @@ mod tests {
         )
         .expect_err("1000 pages should exceed Paddle limit");
         assert!(err.to_string().contains("不超过 999 页"));
+    }
+
+    #[test]
+    fn datalab_upload_limit_rejects_pages_above_default_cap() {
+        let err = validate_mineru_upload_limits(
+            &datalab_input(),
+            &upload_with_pages(301),
+            &default_limits(),
+        )
+        .expect_err("301 pages should exceed Datalab default limit");
+        assert!(err.to_string().contains("不超过 300 页"));
     }
 
     #[test]

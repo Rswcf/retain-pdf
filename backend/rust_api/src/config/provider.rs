@@ -6,12 +6,15 @@ pub struct ProviderLimitsConfig {
     pub mineru_max_pages: u32,
     pub paddle_max_bytes: u64,
     pub paddle_max_pages: u32,
+    pub datalab_max_bytes: u64,
+    pub datalab_max_pages: u32,
 }
 
 #[derive(Clone, Debug)]
 pub struct ProviderRuntimeConfig {
     pub mineru: MineruRuntimeConfig,
     pub paddle: PaddleRuntimeConfig,
+    pub datalab: DatalabRuntimeConfig,
     pub deepseek: DeepSeekRuntimeConfig,
 }
 
@@ -44,6 +47,17 @@ pub struct PaddleRuntimeConfig {
 }
 
 #[derive(Clone, Debug)]
+pub struct DatalabRuntimeConfig {
+    pub default_base_url: String,
+    pub request_timeout_secs: u64,
+    pub upload_timeout_secs: u64,
+    pub download_timeout_secs: u64,
+    pub request_retry_attempts: usize,
+    pub request_retry_base_delay_millis: u64,
+    pub max_pages: u32,
+}
+
+#[derive(Clone, Debug)]
 pub struct DeepSeekRuntimeConfig {
     pub default_base_url: String,
     pub balance_url: String,
@@ -57,6 +71,8 @@ impl ProviderLimitsConfig {
             mineru_max_pages: env_u32("RUST_API_MINERU_MAX_PAGES", 600),
             paddle_max_bytes: env_u64("RUST_API_PADDLE_MAX_BYTES", 100 * 1024 * 1024),
             paddle_max_pages: env_u32("RUST_API_PADDLE_MAX_PAGES", 999),
+            datalab_max_bytes: env_u64("RUST_API_DATALAB_MAX_BYTES", 100 * 1024 * 1024),
+            datalab_max_pages: env_u32("RUST_API_DATALAB_MAX_PAGES", 300),
         }
     }
 }
@@ -72,6 +88,7 @@ impl ProviderRuntimeConfig {
         Self {
             mineru: MineruRuntimeConfig::from_env(),
             paddle: PaddleRuntimeConfig::from_env(),
+            datalab: DatalabRuntimeConfig::from_env(),
             deepseek: DeepSeekRuntimeConfig::from_env(),
         }
     }
@@ -131,6 +148,23 @@ impl PaddleRuntimeConfig {
                 500,
             ),
             max_input_images: env_u16("RUST_API_PADDLE_MAX_INPUT_IMAGES", 999),
+        }
+    }
+}
+
+impl DatalabRuntimeConfig {
+    pub fn from_env() -> Self {
+        Self {
+            default_base_url: env_string("RUST_API_DATALAB_BASE_URL", "https://www.datalab.to"),
+            request_timeout_secs: env_u64("RUST_API_DATALAB_REQUEST_TIMEOUT_SECS", 120),
+            upload_timeout_secs: env_u64("RUST_API_DATALAB_UPLOAD_TIMEOUT_SECS", 300),
+            download_timeout_secs: env_u64("RUST_API_DATALAB_DOWNLOAD_TIMEOUT_SECS", 300),
+            request_retry_attempts: env_usize("RUST_API_DATALAB_REQUEST_RETRY_ATTEMPTS", 3),
+            request_retry_base_delay_millis: env_u64(
+                "RUST_API_DATALAB_REQUEST_RETRY_BASE_DELAY_MILLIS",
+                500,
+            ),
+            max_pages: env_u32("RUST_API_DATALAB_MAX_PAGES", 300),
         }
     }
 }
