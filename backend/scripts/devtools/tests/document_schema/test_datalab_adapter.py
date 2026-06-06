@@ -99,6 +99,39 @@ def test_datalab_adapter_uses_pages_container_and_page_dimensions() -> None:
     assert page["blocks"][0]["policy"]["translate"] is True
 
 
+def test_datalab_adapter_derives_page_dimensions_from_page_bbox() -> None:
+    payload = {
+        "_meta": {"provider": "datalab"},
+        "json": {
+            "children": [
+                {
+                    "block_type": "Page",
+                    "bbox": [0, 0, 1624, 2100],
+                    "children": [
+                        {
+                            "block_type": "Text",
+                            "text": "The first paragraph.",
+                            "bbox": [180, 193, 1443, 489],
+                        }
+                    ],
+                }
+            ]
+        },
+    }
+
+    document = adapt_payload_to_document_v1(
+        payload=payload,
+        provider=PROVIDER_DATALAB,
+        document_id="datalab-page-bbox",
+        source_json_path=Path("/tmp/datalab-page-bbox.json"),
+    )
+
+    page = document["pages"][0]
+    assert page["width"] == 1624
+    assert page["height"] == 2100
+    assert page["blocks"][0]["bbox"] == [180.0, 193.0, 1443.0, 489.0]
+
+
 def test_datalab_adapter_keeps_footnotes_schema_valid_and_non_translatable() -> None:
     payload = {
         "_meta": {"provider": "datalab"},

@@ -80,6 +80,9 @@ def _rescale_document_geometry_to_pdf(document: dict, source_pdf_path: Path) -> 
             page["height"] = pdf_h
             for block in page.get("blocks", []) or []:
                 block["bbox"] = _scale_bbox(block.get("bbox", []), scale_x, scale_y)
+                geometry = block.get("geometry")
+                if isinstance(geometry, dict):
+                    geometry["bbox"] = _scale_bbox(geometry.get("bbox", []), scale_x, scale_y)
                 for line in block.get("lines", []) or []:
                     line["bbox"] = _scale_bbox(line.get("bbox", []), scale_x, scale_y)
                     for span in line.get("spans", []) or []:
@@ -90,6 +93,9 @@ def _rescale_document_geometry_to_pdf(document: dict, source_pdf_path: Path) -> 
                 source = block.get("source") or {}
                 if source:
                     source["raw_bbox"] = _scale_bbox(source.get("raw_bbox", []), scale_x, scale_y)
+                provenance = block.get("provenance") or {}
+                if provenance:
+                    provenance["raw_bbox"] = _scale_bbox(provenance.get("raw_bbox", []), scale_x, scale_y)
                 metadata = block.get("metadata") or {}
                 if metadata:
                     metadata["raw_polygon"] = _scale_point_list(metadata.get("raw_polygon", []), scale_x, scale_y)

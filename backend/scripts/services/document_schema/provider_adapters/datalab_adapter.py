@@ -585,6 +585,11 @@ def _page_dimension(raw_page: dict, key: str) -> float:
         value = _number(dimensions.get(key))
         if value is not None:
             return value
+    page_bbox = _bbox_from_any(raw_page)
+    if page_bbox is not None and len(page_bbox) == 4:
+        if key == "width":
+            return max(0.0, float(page_bbox[2]) - float(page_bbox[0]))
+        return max(0.0, float(page_bbox[3]) - float(page_bbox[1]))
     return 0.0
 
 
